@@ -1,0 +1,26 @@
+<Solution>
+  <Folder Name="/ApiGateway/">
+    <Project Path="ApiGateway/ApiGateway.Host/ApiGateway.Host.csproj" Id="63f79308-ef31-45d7-96a3-3d1208f49617" />
+    <Project Path="ApiGateway/ApiGateway.Infrastructure/ApiGateway.Infrastructure.csproj" Id="940acba0-ecec-4d15-b20d-09e81fb37d2c" />
+    <Project Path="ApiGateway/ApiGateway.Models/ApiGateway.Models.csproj" Id="7d7b32a5-903b-4227-905a-e024eff66006" />
+    <Project Path="ApiGateway/ApiGateway.Presentation/ApiGateway.Presentation.csproj" Id="b6eead74-0658-472d-91a2-24750f20ab96" />
+    <Project Path="ApiGateway/ApiGateway.UseCases/ApiGateway.UseCases.csproj" Id="efa1ef52-4071-41c4-99b7-806264ec9568" />
+  </Folder>
+  <Folder Name="/FileAnalysisService/">
+    <Project Path="FileAnalysisService/FileAnalysisService.Presentation/FileAnalysisService.Presentation.csproj" Id="0856e27d-11bf-4ebe-9a51-4c91b8fbddce" />
+    <Project Path="FileAnalysisService/FileAnalysisService.Host/FileAnalysisService.Host.csproj" Id="81a51f8d-9e4e-47cc-a330-9e4aac8d428c" />
+    <Project Path="FileAnalysisService/FileAnalysisService.Infrastructure/FileAnalysisService.Infrastructure.csproj" Id="fcc7c097-5b5b-4d0f-a56c-916df23f8575" />
+    <Project Path="FileAnalysisService/FileAnalysisService.Models/FileAnalysisService.Models.csproj" Id="39de3f66-ed84-4c3b-accc-c60705e2edaa" />
+    <Project Path="FileAnalysisService/FileAnalysisService.UseCases/FileAnalysisService.UseCases.csproj" Id="18c69e7f-2cef-425b-99b7-9836323fcf36" />
+  </Folder>
+  <Folder Name="/FileStoringService/">
+    <Project Path="FileStoringService/FileStoringService.Host/FileStoringService.Host.csproj" Id="13be0538-5d24-481e-8b51-9c2ce6ad6a20" />
+    <Project Path="FileStoringService/FileStoringService.Infrastructure/FileStoringService.Infrastructure.csproj" Id="eb74535e-5cab-48ea-9472-23d53798a053" />
+    <Project Path="FileStoringService/FileStoringService.Models/FileStoringService.Models.csproj" Id="fc5cc666-05de-47a0-aa86-fd4391d2d330" />
+    <Project Path="FileStoringService/FileStoringService.Presentation/FileStoringService.Presentation.csproj" Id="13d5ccf1-e890-4b1b-961d-01cfe4f80887" />
+    <Project Path="FileStoringService/FileStoringService.UseCases/FileStoringService.UseCases.csproj" Id="081ca9f8-8e66-4e16-8c61-8b6f0e27c996" />
+  </Folder>
+  <Folder Name="/Элементы решения/">
+    <File Path=".dockerignore" />
+  </Folder>
+</Solution>

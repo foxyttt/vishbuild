@@ -1,0 +1,16 @@
+# Build results
+**/bin/
+**/obj/
+
+# IDE files
+**/.vs/
+**/.idea/
+.vscode/
+*.user
+*.suo
+
+# Local application data
+**/Storage/
+
+# Git
+.git/

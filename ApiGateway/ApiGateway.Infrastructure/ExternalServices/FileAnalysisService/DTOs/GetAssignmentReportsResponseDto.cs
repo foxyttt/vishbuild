@@ -1,0 +1,3 @@
+﻿namespace ApiGateway.Infrastructure.ExternalServices.FileAnalysisService.DTOs;
+
+internal sealed record GetAssignmentReportsResponseDto(IReadOnlyCollection<BuildReportResponseDto> Reports);

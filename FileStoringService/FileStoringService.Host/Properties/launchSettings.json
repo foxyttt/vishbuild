@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "FileStoringService.Host": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "ASPNETCORE_URLS": "http://localhost:5001"
+      }
+    }
+  }
+}
