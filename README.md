@@ -12,7 +12,6 @@
 -   [Визуализация отчётов](#визуализация-отчётов)
 -   [API](#api)
 -   [Запуск](#запуск)
--   [Хранение данных](#хранение-данных)
 -   [Обработка ошибок](#обработка-ошибок)
 -   [Использование ИИ](#использование-ии)
 
@@ -36,34 +35,15 @@
 
 Решение состоит из трёх независимо запускаемых ASP.NET Core сервисов.
 
-  -----------------------------------------------------------------------
-  Компонент               Ответственность         Данные, которыми
-                                                  владеет
-  ----------------------- ----------------------- -----------------------
-  **API Gateway**         Единая точка входа.     Submission
-                          Принимает сдачи,        
-                          координирует сохранение 
-                          файла и анализ,         
-                          собирает сводку и       
-                          отдаёт                  
-                          HTML-визуализацию       
-
-  **File Storing          Сохраняет загруженные   Artifact, содержимое
-  Service**               файлы, метаданные и     файла и metadata
-                          выдаёт содержимое и     
-                          метаданные по           
-                          идентификатору          
-
-  **File Analysis         Получает метаданные и   BuildReport
-  Service**               содержимое артефакта,   
-                          выполняет проверки,     
-                          сохраняет и выдаёт      
-                          BuildReport             
-  -----------------------------------------------------------------------
+| Компонент | Ответственность | Данные, которыми владеет |
+|---|---|---|
+| **API Gateway** | Единая точка входа. Принимает сдачи, координирует сохранение файла и анализ, собирает сводку и отдаёт HTML-визуализацию. | `Submission` |
+| **File Storing Service** | Сохраняет загруженные файлы, метаданные и выдаёт содержимое и метаданные по идентификатору. | `Artifact`, содержимое файла и metadata |
+| **File Analysis Service** | Получает метаданные и содержимое артефакта, выполняет проверки, сохраняет и выдаёт BuildReport. | `BuildReport` |
 
 ### Взаимодействие сервисов
 
-``` mermaid
+```mermaid
 flowchart TD
     Client[Клиент: студент / преподаватель]
     Gateway[API Gateway]
@@ -77,40 +57,37 @@ flowchart TD
     Gateway -->|POST /api/files| Store
     Store -->|artifactId| Gateway
     Gateway -->|POST /api/reports| Analysis
-    Analysis -->|GET /api/files/{fileId}| Store
-    Analysis -->|GET /api/files/{fileId}/content| Store
+    Analysis -->|"GET /api/files/{fileId}"| Store
+    Analysis -->|"GET /api/files/{fileId}/content"| Store
     Store -->|Metadata + ZIP stream| Analysis
     Analysis -->|BuildReport| Gateway
     Gateway --> Submission
     Analysis --> Reports
-    Gateway -->|Submission + BuildReport| Client
+    Gateway -->|"Submission + BuildReport"| Client
 
-    Client -->|GET /api/assignments/{id}/reports| Gateway
+    Client -->|"GET /api/assignments/{id}/reports"| Gateway
     Gateway --> Submission
-    Gateway -->|GET /api/assignments/{id}/reports| Analysis
+    Gateway -->|"GET /api/assignments/{id}/reports"| Analysis
     Analysis -->|Reports| Gateway
     Gateway -->|JSON summary| Client
-    Client -->|GET /reports/{id}| Gateway
+    Client -->|"GET /reports/{id}"| Gateway
     Gateway -->|HTML report page| Client
 ```
 
 Межсервисное взаимодействие реализовано по HTTP с использованием Refit.
 Данные API передаются в JSON; содержимое файла передаётся как поток.
-Обработчики используют асинхронные методы C# и `CancellationToken`, но
-бизнес-сценарий между сервисами остаётся синхронным: Gateway ожидает
-ответ каждого следующего сервиса.
 
 ### Структура решения
 
--   `ApiGateway/` --- шлюз, доменная модель Submission, сценарии приёма
+-   `ApiGateway/` - шлюз, доменная модель Submission, сценарии приёма
     сдачи и получения сводки, HTTP-клиенты к бизнес-сервисам, HTML
     endpoint визуализации.
--   `FileStoringService/` --- модель Artifact, сценарии сохранения и
+-   `FileStoringService/` - модель Artifact, сценарии сохранения и
     получения метаданных/содержимого, файловое хранилище.
--   `FileAnalysisService/` --- модель BuildReport, анализатор, сценарии
+-   `FileAnalysisService/` - модель BuildReport, анализатор, сценарии
     запуска анализа и получения отчётов.
--   `docker-compose.yaml` --- конфигурация запуска всех сервисов.
--   `vishbuild.slnx` --- файл решения .NET.
+-   `docker-compose.yaml` - конфигурация запуска всех сервисов.
+-   `vishbuild.slnx` - файл решения .NET.
 
 В каждом сервисе код разделён на проекты `Models`, `UseCases`,
 `Infrastructure`, `Presentation` и `Host`.
@@ -164,17 +141,10 @@ flowchart TD
 
 Текущая реализация `FileAnalyzer` выполняет две проверки:
 
-  -------------------------------------------------------------------------------------------
-  Проверка                Условие успеха          Возможный результат
-  ----------------------- ----------------------- -------------------------------------------
-  `FileSizeCheck`         Размер файла больше 0   `File is not empty.` / `File is empty.`
-                          байт                    
-
-  `ZipCheck`              Архив читается как ZIP  `File is a valid ZIP archive.` /
-                          и содержит хотя бы одну `ZIP archive does not contain any files.` /
-                          запись-файл (не только  сообщение об ошибке формата или чтения
-                          каталог)                
-  -------------------------------------------------------------------------------------------
+| Проверка | Условие успеха | Возможный результат |
+|---|---|---|
+| `FileSizeCheck` | Размер файла больше 0 байт | `File is not empty.` / `File is empty.` |
+| `ZipCheck` | Архив читается как ZIP и содержит хотя бы одну запись-файл (не только каталог) | `File is a valid ZIP archive.` / `ZIP archive does not contain any files.` / сообщение об ошибке формата или чтения |
 
 Для `ZipCheck` используется `System.IO.Compression.ZipArchive` в режиме
 чтения. Ошибки `InvalidDataException` и `IOException` преобразуются в
@@ -182,8 +152,8 @@ flowchart TD
 
 Итоговый статус отчёта вычисляется по результатам проверок:
 
--   `Success` --- все проверки успешны;
--   `Failed` --- хотя бы одна проверка завершилась неуспешно.
+-   `Success` - все проверки успешны;
+-   `Failed` - хотя бы одна проверка завершилась неуспешно.
 
 Проверка ZIP подтверждает только то, что архив удалось прочитать как ZIP
 и в нём есть записи-файлы. Она не распаковывает и не проверяет
@@ -200,10 +170,13 @@ flowchart TD
 GET /reports/{assignmentId}
 ```
 
-Страница показывает: - идентификатор задания; - идентификаторы сдачи и
-студента; - дату и время сдачи; - идентификатор BuildReport; - общий
-статус `Success` или `Failed`; - название, статус и сообщение каждой
-проверки.
+Страница показывает: 
+- идентификатор задания;
+- идентификаторы сдачи и студента;
+- дату и время сдачи;
+- идентификатор BuildReport;
+- общий статус `Success` или `Failed`;
+- название, статус и сообщение каждой проверки.
 
 Если BuildReport для сдачи отсутствует, страница отображает сообщение о
 недоступности отчёта. Значения текстовых полей проверок HTML-кодируются
@@ -219,25 +192,25 @@ http://localhost:5002/reports/22222222-2222-2222-2222-222222222222
 
 После запуска Docker Compose Swagger UI доступен по адресам:
 
-  Сервис                  Swagger UI                        Порт хоста
-  ----------------------- ------------------------------- ------------
-  API Gateway             http://localhost:5002/swagger           5002
-  File Analysis Service   http://localhost:5000/swagger           5000
-  File Storing Service    http://localhost:5001/swagger           5001
+| Сервис | Swagger UI | Порт хоста |
+|---|---|---:|
+| API Gateway | `http://localhost:5002/swagger` | 5002 |
+| File Analysis Service | `http://localhost:5000/swagger` | 5000 |
+| File Storing Service | `http://localhost:5001/swagger` | 5001 |
 
 ### API Gateway
 
 #### `POST /api/submissions`
 
-Принимает сдачу. Тип запроса --- `multipart/form-data`.
+Принимает сдачу. Тип запроса - `multipart/form-data`.
 
 Поля формы:
 
-  Поле             Тип    Описание
-  ---------------- ------ ------------------------
-  `studentId`      UUID   Идентификатор студента
-  `assignmentId`   UUID   Идентификатор задания
-  `file`           файл   Загружаемый ZIP-архив
+| Поле | Тип | Описание |
+|---|---|---|
+| `studentId` | UUID | Идентификатор студента |
+| `assignmentId` | UUID | Идентификатор задания |
+| `file` | файл | Загружаемый ZIP-архив |
 
 Пример тестовых значений:
 
@@ -352,11 +325,11 @@ docker compose down
 
 ### Порты и адреса внутри Docker
 
-  Сервис                    Порт внутри контейнера   Порт хоста
-  ----------------------- ------------------------ ------------
-  File Storing Service                        8080         5001
-  File Analysis Service                       8080         5000
-  API Gateway                                 8080         5002
+| Сервис | Порт внутри контейнера | Порт хоста |
+|---|---:|---:|
+| File Storing Service | 8080 | 5001 |
+| File Analysis Service | 8080 | 5000 |
+| API Gateway | 8080 | 5002 |
 
 Внутри Docker Compose сервисы обращаются друг к другу по DNS-именам
 Compose-сервисов:
@@ -373,9 +346,9 @@ Compose-сервисов:
 
 Compose создаёт три независимых именованных volume:
 
--   `file_storing_data` --- файлы и метаданные артефактов;
--   `file_analysis_data` --- JSON-файлы BuildReport;
--   `api_gateway_data` --- JSON-файлы Submission.
+-   `file_storing_data` - файлы и метаданные артефактов;
+-   `file_analysis_data` - JSON-файлы BuildReport;
+-   `api_gateway_data` - JSON-файлы Submission.
 
 ## Обработка ошибок
 
