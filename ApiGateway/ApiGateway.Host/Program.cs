@@ -31,6 +31,7 @@ internal class Program
         });
 
         app.MapApiGatewayEndpoints();
+        app.MapBuildReportPageEndpoints();
 
         app.Run();
     }
