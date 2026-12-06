@@ -33,7 +33,9 @@ public sealed class AnalyseFileRequestHandler : IAnalyseFileRequestHandler
 
         var artifact = await _artifactProvider.GetByIdAsync(request.FileId, cancellationToken);
 
-        var analysisResult = _fileAnalyzer.Analyze(artifact);
+        await using var content = await _artifactProvider.GetContentAsync(request.FileId, cancellationToken);
+
+        var analysisResult = _fileAnalyzer.Analyze(artifact, content);
 
         var report = BuildReport.Create(request.AssignmentId, request.FileId, analysisResult);
 

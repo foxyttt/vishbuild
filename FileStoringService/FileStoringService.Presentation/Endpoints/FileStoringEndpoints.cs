@@ -1,5 +1,6 @@
 ﻿using FileStoringService.UseCases.SaveArtifact;
 using FileStoringService.UseCases.GetArtifact;
+using FileStoringService.UseCases.GetArtifactContent;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -13,7 +14,8 @@ public static class FileStoringEndpoints
         app.MapGroup("/api")
             .WithTags("File Storing")
             .MapSaveArtifact()
-            .MapGetArtifact();
+            .MapGetArtifact()
+            .MapGetArtifactContent();
 
         return app;
     }
@@ -49,6 +51,23 @@ public static class FileStoringEndpoints
         .WithName("GetArtifact")
         .WithSummary("Get artifact metadata")
         .WithDescription("Get metadata for stored artifact");
+
+        return group;
+    }
+
+    private static RouteGroupBuilder MapGetArtifactContent(this RouteGroupBuilder group)
+    {
+        group.MapGet("/files/{fileId:guid}/content", async (Guid fileId, IGetArtifactContentRequestHandler handler, 
+            CancellationToken cancellationToken) =>
+        {
+            var request = new GetArtifactContentRequest(fileId);
+            var content = await handler.HandleAsync(request, cancellationToken);
+
+            return Results.File(content, "application/zip");
+        })
+        .WithName("GetArtifactContent")
+        .WithSummary("Get artifact content")
+        .WithDescription("Get the content of a stored artifact");
 
         return group;
     }

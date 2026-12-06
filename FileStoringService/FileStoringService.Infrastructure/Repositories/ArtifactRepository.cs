@@ -1,6 +1,7 @@
 ﻿using FileStoringService.Models;
 using FileStoringService.UseCases.Interfaces;
 using Microsoft.Extensions.Options;
+using System.Runtime.InteropServices.Marshalling;
 using System.Text.Json;
 
 namespace FileStoringService.Infrastructure.Repositories;
@@ -107,5 +108,19 @@ internal sealed class ArtifactRepository : IArtifactRepository
             metadata.Size,
             metadata.CreatedAt
         );
+    }
+
+    public Task<Stream?> GetContentAsync(Guid artifactId, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var contentPath = GetContentPath(artifactId);
+
+        if (!File.Exists(contentPath))
+            return Task.FromResult<Stream?>(null);
+
+        Stream file = File.OpenRead(contentPath);
+
+        return Task.FromResult<Stream?>(file);
     }
 }
